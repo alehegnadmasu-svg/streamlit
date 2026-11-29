@@ -18,8 +18,8 @@ from pypdf import PdfReader
 # ============================================================
 
 st.set_page_config(
-    page_title="Amharic Headline Generation System",
-    page_icon="📰",
+    page_title="📰 Amharic Headline Generation\u00a0System",
+    # page_icon="📰",
     layout="centered"
 )
 
