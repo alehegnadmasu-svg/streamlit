@@ -26,7 +26,7 @@ st.set_page_config(
 
     layout="centered"
 )
-
+)
 
 # ============================================================
 # MODEL CONFIGURATION
