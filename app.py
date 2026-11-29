@@ -1,7 +1,7 @@
-
 # ============================================================
 # AMHARIC HEADLINE GENERATION PROTOTYPE
 # ============================================================
+
 import os
 import streamlit as st
 import torch
@@ -28,11 +28,22 @@ st.set_page_config(
 # MODEL CONFIGURATION
 # ============================================================
 
-
-
-
+# Hugging Face model (used online, e.g. on Streamlit Cloud)
 MODEL_ID = "PRPgAMIT/FinetunedmT5smallmodel"
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# Local model folder (used on your laptop if the folder exists)
+LOCAL_MODEL_DIR = (
+    Path(__file__).resolve().parent
+    / "amharic_headline_model_2"
+)
+
+# Maximum number of input tokens. Use a value close to the
+# length used during training (for example 512 or 1024).
+MAX_INPUT_TOKENS = 1024
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
 
 
 # ============================================================
@@ -71,11 +82,34 @@ st.markdown(
 
 @st.cache_resource
 def load_model():
-    token = os.environ.get("HF_TOKEN")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=token)
-    model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_ID, token=token)
+    """Load the model from the local folder if it exists,
+    otherwise from the Hugging Face Hub."""
+
+    if (LOCAL_MODEL_DIR / "config.json").is_file():
+        tokenizer = AutoTokenizer.from_pretrained(
+            str(LOCAL_MODEL_DIR),
+            local_files_only=True
+        )
+        model = AutoModelForSeq2SeqLM.from_pretrained(
+            str(LOCAL_MODEL_DIR),
+            local_files_only=True
+        )
+
+    else:
+        token = os.environ.get("HF_TOKEN")
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            MODEL_ID,
+            token=token
+        )
+        model = AutoModelForSeq2SeqLM.from_pretrained(
+            MODEL_ID,
+            token=token
+        )
+
     model.to(DEVICE)
     model.eval()
+
     return tokenizer, model
 
 
@@ -133,6 +167,17 @@ def extract_pdf_text(file_bytes):
     return "\n\n".join(pages_text).strip()
 
 
+def extract_uploaded_file(uploaded_file):
+    """Extract text from an uploaded .docx or .pdf file."""
+
+    file_bytes = uploaded_file.getvalue()
+
+    if uploaded_file.name.lower().endswith(".docx"):
+        return extract_word_text(file_bytes)
+
+    return extract_pdf_text(file_bytes)
+
+
 # ============================================================
 # CLEAR ARTICLE
 # ============================================================
@@ -151,8 +196,8 @@ def generate_headline(text):
     inputs = tokenizer(
         text,
         return_tensors="pt",
-        truncation=True,
-        max_length=2048
+        truncation=False,
+        max_length=MAX_INPUT_TOKENS
     )
 
     inputs = {
@@ -163,7 +208,7 @@ def generate_headline(text):
     with torch.no_grad():
         outputs = model.generate(
             **inputs,
-            max_new_tokens=50,
+            max_new_tokens=872,
             num_beams=4,
             length_penalty=1.0,
             no_repeat_ngram_size=2,
@@ -196,6 +241,11 @@ st.write(
 
 st.subheader("Upload a document or paste the news")
 
+st.caption(
+    "Upload a Word/PDF file and click Generate Headline directly, "
+    "or paste the article text in the box below."
+)
+
 uploaded_file = st.file_uploader(
     "Choose a Word or PDF file",
     type=["docx", "pdf"],
@@ -204,7 +254,7 @@ uploaded_file = st.file_uploader(
 
 
 # ============================================================
-# EXTRACT DOCUMENT TEXT
+# OPTIONAL: EXTRACT DOCUMENT TEXT
 # ============================================================
 
 if uploaded_file is not None:
@@ -212,18 +262,12 @@ if uploaded_file is not None:
     st.caption(f"Selected file: {uploaded_file.name}")
 
     if st.button(
-        "📄 Extract Text from Document",
+        "📄 Extract Text to Review/Edit (optional)",
         use_container_width=True
     ):
 
         try:
-            file_bytes = uploaded_file.getvalue()
-
-            if uploaded_file.name.lower().endswith(".docx"):
-                extracted_text = extract_word_text(file_bytes)
-
-            else:
-                extracted_text = extract_pdf_text(file_bytes)
+            extracted_text = extract_uploaded_file(uploaded_file)
 
             if extracted_text:
                 st.session_state["article_text"] = extracted_text
@@ -257,7 +301,6 @@ st.text_area(
 
 # ============================================================
 # ACTION BUTTONS
-# Located directly below the article text box
 # ============================================================
 
 generate_col, clear_col = st.columns([3, 1])
@@ -283,13 +326,30 @@ with clear_col:
 
 if generate_clicked:
 
-    text = st.session_state["article_text"].strip()
+    text = st.session_state.get("article_text", "").strip()
+
+    # If the text box is empty, use the uploaded document directly
+    if not text and uploaded_file is not None:
+        try:
+            with st.spinner("Reading the uploaded document..."):
+                text = extract_uploaded_file(uploaded_file).strip()
+
+            if not text:
+                st.warning(
+                    "No selectable text was found in the document. "
+                    "Scanned PDFs require OCR."
+                )
+
+        except Exception as e:
+            st.error(f"Document extraction failed: {e}")
+            text = ""
 
     if not text:
-        st.warning(
-            "እባክዎ የአማርኛ ዜና ጽሑፍ ያስገቡ "
-            "ወይም የWord/PDF ፋይል አውጥተው ጽሑፉን ያስገቡ።"
-        )
+        if uploaded_file is None:
+            st.warning(
+                "እባክዎ የአማርኛ ዜና ጽሑፍ ያስገቡ "
+                "ወይም የWord/PDF ፋይል ይጫኑ።"
+            )
 
     else:
         try:
@@ -320,5 +380,5 @@ st.divider()
 
 st.caption(
     "mT5-based Amharic headline generation prototype | "
-    "Running locally"
+    "MSc thesis project, Arba Minch University"
 )
