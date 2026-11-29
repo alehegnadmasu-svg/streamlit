@@ -32,6 +32,7 @@ st.set_page_config(
 
 
 MODEL_ID = "PRPgAMIT/FinetunedmT5smallmodel"
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 # ============================================================
@@ -73,6 +74,8 @@ def load_model():
     token = os.environ.get("HF_TOKEN")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=token)
     model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_ID, token=token)
+    model.to(DEVICE)
+    model.eval()
     return tokenizer, model
 
 
