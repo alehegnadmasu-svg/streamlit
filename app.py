@@ -53,6 +53,15 @@ DEVICE = torch.device(
 st.markdown(
     """
     <style>
+    .main-title {
+        text-align: center;
+        white-space: nowrap;
+        font-size: clamp(1.1rem, 4.6vw, 2rem);
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        padding: 0;
+    }
+
     div.stButton > button[kind="primary"] {
         background-color: #2E7D32;
         border-color: #2E7D32;
