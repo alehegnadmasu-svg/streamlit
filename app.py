@@ -50,18 +50,16 @@ DEVICE = torch.device(
 # BUTTON STYLING
 # ============================================================
 
+st.markdown(
+    """
+    <style>
     .main-title {
-        width: min(95vw, 1000px);
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
         text-align: center;
         white-space: nowrap;
-        font-size: clamp(1.1rem, 4.6vw, 2.5rem);
+        font-size: clamp(1.1rem, 4.6vw, 2rem);
         font-weight: 700;
         margin: 0 0 0.5rem 0;
         padding: 0;
-    
     }
 
     div.stButton > button[kind="primary"] {
