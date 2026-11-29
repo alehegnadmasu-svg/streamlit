@@ -36,8 +36,8 @@ LOCAL_MODEL_DIR = (
 )
 
 # Values used during training
-MAX_INPUT_TOKENS = 872
-MAX_HEADLINE_TOKENS = 96
+MAX_INPUT_TOKENS = 1024
+MAX_HEADLINE_TOKENS = 872
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
