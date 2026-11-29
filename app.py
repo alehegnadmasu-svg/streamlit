@@ -2,7 +2,7 @@
 # ============================================================
 # AMHARIC HEADLINE GENERATION PROTOTYPE
 # ============================================================
-
+import os
 import streamlit as st
 import torch
 
@@ -28,16 +28,17 @@ st.set_page_config(
 # MODEL CONFIGURATION
 # ============================================================
 
-MODEL_DIR = (
-    Path(__file__).resolve().parent
-    / "amharic_headline_model_2"
-)
-
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
 
 
+
+MODEL_ID = "PRPgAMIT/FinetunedmT5smallmodel"
+
+@st.cache_resource
+def load_model():
+    token = os.environ.get("HF_TOKEN")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=token)
+    model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_ID, token=token)
+    return tokenizer, model
 # ============================================================
 # BUTTON STYLING
 # ============================================================
