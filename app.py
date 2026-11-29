@@ -18,8 +18,13 @@ from pypdf import PdfReader
 # ============================================================
 
 st.set_page_config(
-    page_title="📰 Amharic Headline Generation\u00a0System",
-    # page_icon="📰",
+    st.markdown(
+    "<h1 style='font-size: 2rem; white-space: nowrap;'>"
+    "📰 Amharic Headline Generation System"
+    "</h1>",
+    unsafe_allow_html=True
+)
+    
     layout="wide"
 )
 
