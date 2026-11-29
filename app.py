@@ -14,7 +14,7 @@ from pypdf import PdfReader
 
 
 # ============================================================
-# PAGE CONFIGURATION
+# PAGE CONFIGURATION (must be the first Streamlit command)
 # ============================================================
 
 st.set_page_config(
@@ -28,18 +28,16 @@ st.set_page_config(
 # MODEL CONFIGURATION
 # ============================================================
 
-# Hugging Face model (used online, e.g. on Streamlit Cloud)
 MODEL_ID = "PRPgAMIT/FinetunedmT5smallmodel"
 
-# Local model folder (used on your laptop if the folder exists)
 LOCAL_MODEL_DIR = (
     Path(__file__).resolve().parent
     / "amharic_headline_model_2"
 )
 
-# Maximum number of input tokens. Use a value close to the
-# length used during training (for example 512 or 1024).
-MAX_INPUT_TOKENS = 1024
+# Values used during training
+MAX_INPUT_TOKENS = 872
+MAX_HEADLINE_TOKENS = 96
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -47,7 +45,7 @@ DEVICE = torch.device(
 
 
 # ============================================================
-# BUTTON STYLING
+# STYLING
 # ============================================================
 
 st.markdown(
@@ -218,9 +216,9 @@ def generate_headline(text):
         outputs = model.generate(
             **inputs,
             max_new_tokens=872,
-            num_beams=4,
-            length_penalty=1.0,
-            no_repeat_ngram_size=2,
+            num_beams=6,
+            length_penalty=0.9,
+            no_repeat_ngram_size=0,
             early_stopping=True
         )
 
@@ -233,10 +231,13 @@ def generate_headline(text):
 
 
 # ============================================================
-# PAGE HEADER
+# PAGE HEADER (centered, stays on one line)
 # ============================================================
 
-st.title("📰 Amharic Headline Generation system")
+st.markdown(
+    '<h1 class="main-title">📰 Amharic Headline Generation System</h1>',
+    unsafe_allow_html=True
+)
 
 st.write(
     "Generate a concise Amharic headline from a news article "
