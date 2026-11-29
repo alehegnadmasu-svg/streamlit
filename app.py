@@ -17,13 +17,11 @@ from pypdf import PdfReader
 # PAGE CONFIGURATION
 # ============================================================
 
-st.markdown(
-    "<h1 style='font-size: clamp(1.3rem, 4.5vw, 2rem);'>"
-    "📰 Amharic Headline Generation System"
-    "</h1>",
-    unsafe_allow_html=True,
-layout="centered"
-))
+st.set_page_config(
+    page_title="Amharic Headline Generation System",
+    page_icon="📰",
+    layout="centered"
+)
 
 
 # ============================================================
