@@ -17,16 +17,16 @@ from pypdf import PdfReader
 # PAGE CONFIGURATION
 # ============================================================
 
-st.set_page_config(
-    st.markdown(
-    "<h1 style='font-size: 2rem; white-space: nowrap;'>"
+st.markdown(
+    "<h1 style='font-size: clamp(1.3rem, 4.5vw, 2rem);'>"
     "📰 Amharic Headline Generation System"
     "</h1>",
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
+)
 
     layout="centered"
 )
-)
+
 
 # ============================================================
 # MODEL CONFIGURATION
