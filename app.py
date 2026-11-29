@@ -22,10 +22,9 @@ st.set_page_config(
     "<h1 style='font-size: 2rem; white-space: nowrap;'>"
     "📰 Amharic Headline Generation System"
     "</h1>",
-    unsafe_allow_html=True
-)
-    
-    layout="wide"
+    unsafe_allow_html=True,
+
+    layout="centered"
 )
 
 
