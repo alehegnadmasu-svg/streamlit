@@ -76,23 +76,23 @@ st.markdown(
 @st.cache_resource
 def load_model():
 
-    if not MODEL_DIR.is_dir():
+    if not MODEL_ID.is_dir():
         raise FileNotFoundError(
-            f"Model folder not found: {MODEL_DIR}"
+            f"Model folder not found: {MODEL_ID}"
         )
 
-    if not (MODEL_DIR / "config.json").is_file():
+    if not (MODEL_ID / "config.json").is_file():
         raise FileNotFoundError(
-            f"config.json was not found in {MODEL_DIR}"
+            f"config.json was not found in {MODEL_ID}"
         )
 
     tokenizer = AutoTokenizer.from_pretrained(
-        str(MODEL_DIR),
+        str(MODEL_ID),
         local_files_only=True
     )
 
     model = AutoModelForSeq2SeqLM.from_pretrained(
-        str(MODEL_DIR),
+        str(MODEL_ID),
         local_files_only=True
     )
 
